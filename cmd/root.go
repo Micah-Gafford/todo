@@ -6,29 +6,17 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"time"
+
+	"todo/internal/todo"
+	"todo/internal/util"
 
 	"github.com/spf13/cobra"
 )
 
-const filePath = "./data/todo.json"
-
-type Task struct {
-	ID        int       `json:"id"`
-	Title     string    `json:"title"`
-	Priority  string    `json:"priority"`
-	Completed bool      `json:"completed"`
-	CreatedOn time.Time `json:"created_on"`
-}
-
-type TodoList struct {
-	Tasks []Task `json:"tasks"`
-}
-
-var todoList TodoList
+var todoList *todo.TodoList
 
 var rootCmd = &cobra.Command{
-	Use:   "Todo",
+	Use:   "todo",
 	Short: "Todo is a CLI based TODO app",
 	Long: `Todo provides a way to for CLI first developers to track
 					there tasks without having to switch context.`,
@@ -43,17 +31,6 @@ func Execute() {
 	}
 }
 
-func List(cmd *cobra.Command, args []string) {
-	fmt.Printf("%-4s %-60s %-10s %-10s\n", "ID", "Title", "Priority", "Created On")
-	fmt.Println("------------------------------------------------------------------------------------------")
-
-	for _, task := range todoList.Tasks {
-		if !task.Completed {
-			fmt.Printf("%-4d %-60s %-10s %-10s\n", task.ID, task.Title, task.Priority, task.CreatedOn.Format("2006-01-02"))
-		}
-	}
-}
-
 func LoadTasks(cmd *cobra.Command, args []string) {
 	//	home, err := os.UserHomeDir()
 	//	if err != nil {
@@ -61,9 +38,11 @@ func LoadTasks(cmd *cobra.Command, args []string) {
 	//	}
 	//
 	//	filePath := fmt.Sprintf("%s/todo.json", home)
-	data, err := os.ReadFile(filePath)
+
+	todoList = todo.NewTodoList()
+	data, err := os.ReadFile(util.FilePath)
 	if err != nil {
-		log.Fatalf("error opening todo list json file at: %s. please ensure file exists. error: %v", filePath, err)
+		log.Fatalf("error opening todo list json file at: %s. please ensure file exists. error: %v", util.FilePath, err)
 	}
 
 	err = json.Unmarshal(data, &todoList)

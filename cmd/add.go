@@ -1,11 +1,11 @@
 package cmd
 
 import (
-	"encoding/json"
 	"fmt"
-	"log"
-	"os"
 	"time"
+
+	"todo/internal/todo"
+	"todo/internal/util"
 
 	"github.com/spf13/cobra"
 )
@@ -29,7 +29,7 @@ func init() {
 }
 
 func addTask(cmd *cobra.Command, args []string) {
-	newTask := Task{
+	newTask := &todo.Task{
 		ID:        len(todoList.Tasks) + 1,
 		Title:     args[0],
 		Priority:  severity,
@@ -39,17 +39,7 @@ func addTask(cmd *cobra.Command, args []string) {
 
 	todoList.Tasks = append(todoList.Tasks, newTask)
 
-	file, err := os.Create(filePath)
-	if err != nil {
-		log.Fatalf("error opening task to file: %v", err)
-	}
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	err = encoder.Encode(&todoList)
-	if err != nil {
-		log.Fatalf("error writing new task to file: %v", err)
-	}
+	util.WriteTodoList(todoList)
 
 	fmt.Printf("Added new task -- #%d: %s\n", newTask.ID, newTask.Title)
 }
