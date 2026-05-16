@@ -2,44 +2,34 @@ package cmd
 
 import (
 	"fmt"
-	"time"
 
+	"todo/internal/app"
 	"todo/internal/todo"
 	"todo/internal/util"
 
 	"github.com/spf13/cobra"
 )
 
-var severity string
+func NewAddCommand(app *app.App) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "add",
+		Short: "add a new task to the todo list",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			newTask := &todo.Task{
+				ID:        len(app.TodoList.Tasks) + 1,
+				Title:     args[0],
+				Completed: false,
+			}
 
-var addCmd = &cobra.Command{
-	Use:   "add",
-	Short: "add a new task to the todo list",
-	Run:   addTask,
-}
+			app.TodoList.Tasks = append(app.TodoList.Tasks, newTask)
 
-func init() {
-	rootCmd.AddCommand(addCmd)
-	addCmd.Flags().StringVarP(&severity,
-		"severity",
-		"s",
-		"medium",
-		"Set the severity level for the added task",
-	)
-}
+			util.WriteTodoList(app.TodoList)
 
-func addTask(cmd *cobra.Command, args []string) {
-	newTask := &todo.Task{
-		ID:        len(todoList.Tasks) + 1,
-		Title:     args[0],
-		Priority:  severity,
-		Completed: false,
-		CreatedOn: time.Now(),
+			fmt.Printf("Added new task: %s\n", newTask.Title)
+			return nil
+		},
 	}
 
-	todoList.Tasks = append(todoList.Tasks, newTask)
-
-	util.WriteTodoList(todoList)
-
-	fmt.Printf("Added new task -- #%d: %s\n", newTask.ID, newTask.Title)
+	return cmd
 }

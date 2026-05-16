@@ -5,42 +5,42 @@ import (
 	"log"
 	"strconv"
 
+	"todo/internal/app"
 	"todo/internal/util"
 
 	"github.com/spf13/cobra"
 )
 
-var completeCmd = &cobra.Command{
-	Use:   "complete",
-	Short: "Complete a task",
-	Run:   complete,
-	Args:  cobra.ExactArgs(1),
-}
+func NewCompleteCmd(app *app.App) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "complete",
+		Short: "Complete a task",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			taskStr := args[0]
+			taskID, err := strconv.Atoi(taskStr)
+			if err != nil {
+				log.Fatalf("Usage: complete <int>")
+			}
 
-func init() {
-	rootCmd.AddCommand(completeCmd)
-}
+			found := false
 
-func complete(cmd *cobra.Command, args []string) {
-	taskStr := args[0]
-	taskID, err := strconv.Atoi(taskStr)
-	if err != nil {
-		log.Fatalf("Usage: complete <int>")
+			tasks := app.TodoList.Tasks
+			for _, task := range tasks {
+				if task.ID == taskID {
+					found = true
+					task.Completed = true
+					fmt.Printf("Completed task: %s!\n", task.Title)
+				}
+			}
+
+			if !found {
+				log.Fatalf("%d is not a valid task ID", taskID)
+			}
+
+			util.WriteTodoList(app.TodoList)
+		},
 	}
 
-	found := false
-	for _, task := range todoList.Tasks {
-		if task.ID == taskID {
-			task.Completed = true
-			found = true
-
-			fmt.Printf("Completed task: %s!\n", task.Title)
-		}
-	}
-
-	if !found {
-		log.Fatalf("%d is not a valid task ID", taskID)
-	}
-
-	util.WriteTodoList(todoList)
+	return cmd
 }

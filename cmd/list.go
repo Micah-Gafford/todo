@@ -3,24 +3,28 @@ package cmd
 import (
 	"fmt"
 
+	"todo/internal/app"
+
 	"github.com/spf13/cobra"
 )
 
-var listCmd = &cobra.Command{
-	Use:   "list",
-	Short: "List remaining tasks",
-	Run:   List,
-}
+func NewListCmd(app *app.App) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "list",
+		Short: "List remaining tasks",
+		Run: func(cmd *cobra.Command, args []string) {
+			fmt.Printf("%-4s %-50s\n", "ID", "Title")
+			fmt.Println("------------------------------------------------------------------------------------------")
 
-func init() {
-	rootCmd.AddCommand(listCmd)
-}
-
-func List(cmd *cobra.Command, args []string) {
-	fmt.Printf("%-4s %-50s %-10s %-10s %-10s\n", "ID", "Title", "Priority", "Completed", "Created On")
-	fmt.Println("------------------------------------------------------------------------------------------")
-
-	for _, task := range todoList.Tasks {
-		fmt.Printf("%-4d %-50s %-10s %-10v %-10s\n", task.ID, task.Title, task.Priority, task.Completed, task.CreatedOn.Format("2006-01-02"))
+			for _, task := range app.TodoList.Tasks {
+				title := app.Output.String(task.Title)
+				if task.Completed {
+					title = title.CrossOut()
+				}
+				fmt.Printf("%-4d %-50s\n", task.ID, title)
+			}
+		},
 	}
+
+	return cmd
 }
