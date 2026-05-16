@@ -1,3 +1,4 @@
+// Package app holds components needed throughout the application
 package app
 
 import (

@@ -1,3 +1,4 @@
+// Package todo holds todo json schema
 package todo
 
 type Task struct {
