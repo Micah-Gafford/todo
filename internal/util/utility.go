@@ -2,16 +2,24 @@ package util
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"os"
 
 	"todo/internal/todo"
 )
 
-const FilePath = "./data/todo.json"
+func HomeDirPath() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatalf("error finding users home directory. ensure home directory exists on the Path. error: %v", err)
+	}
+
+	return fmt.Sprintf("%s/todo.json", home)
+}
 
 func WriteTodoList(todoList *todo.TodoList) {
-	file, err := os.Create(FilePath)
+	file, err := os.Create(HomeDirPath())
 	if err != nil {
 		log.Fatalf("error opening task to file: %v", err)
 	}

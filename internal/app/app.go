@@ -25,17 +25,10 @@ func NewApp() *App {
 }
 
 func (app *App) LoadTasks() {
-	//	home, err := os.UserHomeDir()
-	//	if err != nil {
-	//		log.Fatalf("error finding users home directory. ensure home directory exists on the Path. error: %v", err)
-	//	}
-	//
-	//	filePath := fmt.Sprintf("%s/todo.json", home)
-
 	app.TodoList = todo.NewTodoList()
-	data, err := os.ReadFile(util.FilePath)
+	data, err := os.ReadFile(util.HomeDirPath())
 	if err != nil {
-		log.Fatalf("error opening todo list json file at: %s. please ensure file exists. error: %v", util.FilePath, err)
+		log.Fatalf("error opening todo list json file at: %s. please ensure file exists. error: %v", util.HomeDirPath(), err)
 	}
 
 	err = json.Unmarshal(data, &app.TodoList)
