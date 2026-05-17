@@ -38,8 +38,9 @@ func NewCompleteCmd(app *app.App) *cobra.Command {
 				log.Fatalf("%d is not a valid task ID", taskID)
 			}
 
-			util.WriteTodoList(app.TodoList)
+			util.WriteTodoList(app.TodoList, app.ListPath)
 		},
+		PostRun: NewListCmd(app).Run,
 	}
 
 	return cmd

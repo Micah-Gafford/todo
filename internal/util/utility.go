@@ -18,8 +18,8 @@ func HomeDirPath() string {
 	return fmt.Sprintf("%s/todo.json", home)
 }
 
-func WriteTodoList(todoList *todo.TodoList) {
-	file, err := os.Create(HomeDirPath())
+func WriteTodoList(todoList *todo.TodoList, writePath string) {
+	file, err := os.Create(writePath)
 	if err != nil {
 		log.Fatalf("error opening task to file: %v", err)
 	}

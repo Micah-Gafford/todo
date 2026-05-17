@@ -26,6 +26,7 @@ func init() {
 	rootCmd.AddCommand(NewAddCommand(app))
 	rootCmd.AddCommand(NewCompleteCmd(app))
 	rootCmd.AddCommand(NewListCmd(app))
+	rootCmd.AddCommand(NewClearCmd(app))
 }
 
 func Execute() {

@@ -15,12 +15,14 @@ import (
 type App struct {
 	TodoList *todo.TodoList
 	Output   *termenv.Output
+	ListPath string
 }
 
 func NewApp() *App {
 	return &App{
 		todo.NewTodoList(),
 		termenv.NewOutput(os.Stdout),
+		util.HomeDirPath(),
 	}
 }
 
