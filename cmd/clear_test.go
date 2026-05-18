@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"log"
-	"os"
 	"reflect"
 	"testing"
 
@@ -79,10 +77,8 @@ func TestClear(t *testing.T) {
 	}
 
 	for _, tc := range tt {
-		f, err := os.CreateTemp("", "todo")
-		if err != nil {
-			log.Fatalf("error creating temp file for test: %v", err)
-		}
+		f := tempTodoFile()
+		defer f.Close()
 
 		app := &app.App{TodoList: &tc.input, ListPath: f.Name()}
 		clear(app)
