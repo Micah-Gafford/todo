@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"fmt"
-
 	"todo/internal/app"
 	"todo/internal/todo"
 	"todo/internal/util"
@@ -38,5 +36,4 @@ func addTask(app *app.App, task string) {
 	}
 
 	app.TodoList.Tasks = append(app.TodoList.Tasks, newTask)
-	fmt.Printf("Added new task: %s\n", newTask.Title)
 }
