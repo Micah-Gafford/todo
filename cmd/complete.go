@@ -1,11 +1,11 @@
 package cmd
 
 import (
-	"fmt"
 	"log"
 	"strconv"
 
 	"todo/internal/app"
+	"todo/internal/todo"
 	"todo/internal/util"
 
 	"github.com/spf13/cobra"
@@ -15,27 +15,14 @@ func NewCompleteCmd(app *app.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "complete",
 		Short: "Complete a task",
-		Args:  cobra.ExactArgs(1),
+		Args:  cobra.MinimumNArgs(1),
 		Run: func(cmd *cobra.Command, args []string) {
-			taskStr := args[0]
-			taskID, err := strconv.Atoi(taskStr)
-			if err != nil {
-				log.Fatalf("Usage: complete <int>")
-			}
+			found := completeTask(args, app.TodoList)
 
-			found := false
-
-			tasks := app.TodoList.Tasks
-			for _, task := range tasks {
-				if task.ID == taskID {
-					found = true
-					task.Completed = true
-					fmt.Printf("Completed task: %s!\n", task.Title)
+			for id, ok := range found {
+				if !ok {
+					log.Fatalf("%d is not a valid task ID", id)
 				}
-			}
-
-			if !found {
-				log.Fatalf("%d is not a valid task ID", taskID)
 			}
 
 			util.WriteTodoList(app.TodoList, app.ListPath)
@@ -44,4 +31,28 @@ func NewCompleteCmd(app *app.App) *cobra.Command {
 	}
 
 	return cmd
+}
+
+func completeTask(taskIDs []string, todoList *todo.TodoList) map[int]bool {
+	found := make(map[int]bool, len(taskIDs))
+	for _, id := range taskIDs {
+		taskID, err := strconv.Atoi(id)
+		if err != nil {
+			log.Fatalf("Usage: complete [INT]...")
+		}
+
+		tasks := todoList.Tasks
+		for _, task := range tasks {
+			if task.ID == taskID {
+				found[taskID] = true
+				task.Completed = true
+			}
+		}
+
+		if _, ok := found[taskID]; !ok {
+			found[taskID] = false
+		}
+	}
+
+	return found
 }
